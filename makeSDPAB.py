@@ -248,11 +248,18 @@ class makeSDPConstraints(object):
 
                         ik = 1. if i == k else 0.
                         jl = 1. if j == l else 0.
+                        # Same-spin two-hole map: include the cross terms that contribute
+                        # when the two antisymmetric pairs share an index (j==k or i==l).
+                        # These vanish for r==2 (a single pair) but are required for r>=3;
+                        # without them a physical 2-RDM maps to a non-PSD Q2aa and the DQG
+                        # energy exceeds the exact ground-state energy (not a lower bound).
+                        jk = 1. if j == k else 0.
+                        il = 1. if i == l else 0.
 
                         indQ2 = r*aSymBas(i,j,d1Rank) + aSymBas(k,l,d1Rank)
                         indD2 = r*aSymBas(k,l,d1Rank) + aSymBas(i,j,d1Rank)
 
-                        b[cnt] = ik*jl*-1.
+                        b[cnt] = ik*jl*-1. + il*jk
 
                         A[cnt, indQ2 + startInd] = -1.
                         A[cnt, indD2 + startD2aa] = 1.
@@ -263,10 +270,16 @@ class makeSDPConstraints(object):
                         el = startD1 + j*d1Rank + l
                         A[cnt, el] += ik*-1.
 
+                        el = startD1 + i*d1Rank + l
+                        A[cnt, el] += jk*1.
+
+                        el = startD1 + j*d1Rank + k
+                        A[cnt, el] += il*1.
+
                         cnt += 1
 
         return A, b
-    
+
     def makeQ2bb(self):
 
         A = self.A

@@ -76,7 +76,7 @@ class boundaryPointSDP():
             sA = self.AAt
             sB = numpy.dot(A, (c-z)) + tau*mu*(b - numpy.dot(A,x))
 
-            cgRes = scipy.sparse.linalg.cg(sA, sB, maxiter=10000, M=self.precond, tol=1e-9)
+            cgRes = scipy.sparse.linalg.cg(sA, sB, maxiter=10000, M=self.precond, rtol=1e-9)  # scipy>=1.14 renamed tol->rtol
 
             if cgRes[1] == 0:
                 return cgRes[0]
